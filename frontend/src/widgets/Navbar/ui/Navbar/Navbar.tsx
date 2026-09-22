@@ -1,44 +1,21 @@
-import { memo } from "react";
 import style from "./Navbar.module.scss";
 import { Title } from "shared/ui/Title";
-import { Link } from "react-router-dom";
-import Button from "@mui/joy/Button";
-import Add from "@mui/icons-material/Add";
-import IconButton from "@mui/joy/IconButton";
-// import Button from "@mui/material/Button";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "features/auth/AuthContext";
+import { UserAvatar } from "shared/ui/UserAvatar/UserAvatar";
 
-// interface NavItem {
-//   item?: NavItem[];
-// }
-
-// interface NavbarProps {
-//   children?: ReactNode;
-//   className?: string;
-// }
-
-export const Navbar = memo(() => {
-  return (
-    <nav className={style.navbar}>
-      <Link to="/" className={style.event}>
-        <Title tag="h1">Event</Title>
-      </Link>
-      <div className={style.button}>
-        <Link to="/login">
-          <Button size="lg" color="neutral" variant="plain">
-            Войти
-          </Button>
-        </Link>
-        <Link to="/register">
-          <Button size="lg" color="neutral" variant="plain">
-            Регистрация
-          </Button>
-        </Link>
-        <Link to="/create">
-          <IconButton variant="plain" size="lg">
-            <Add />
-          </IconButton>
-        </Link>
-      </div>
-    </nav>
-  );
-});
+export const Navbar = () => {
+  const { user, loading, error, retry, logout } = useAuth();
+  const navigate = useNavigate();
+  return <nav className={style.navbar} aria-label="Основная навигация">
+    <Link to="/" className={style.event}><Title tag="h1">Event</Title></Link>
+    <div className={style.actions}>
+      {loading ? <span role="status">Загрузка…</span> : error ? <button onClick={retry}>Повторить вход</button> : user ? <>
+        <Link to="/profile" className={style.identity}><UserAvatar name={user.username} url={user.avatarUrl} /><span>{user.username}</span></Link>
+        <Link to="/create" className={style.create}>Создать</Link>
+        <Link to="/profile">Профиль</Link>
+        <button onClick={() => { logout(); navigate("/", { replace: true }); }}>Выйти</button>
+      </> : <><Link to="/login">Войти</Link><Link to="/register">Регистрация</Link></>}
+    </div>
+  </nav>;
+};

@@ -119,3 +119,13 @@
     background-color: #333;
   }
 }
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.error {
+  color: #b00020;
+  font-size: var(--fs-sm);
+}

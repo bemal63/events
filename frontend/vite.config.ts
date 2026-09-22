@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      api: '/src/api',
       app: '/src/app',
       entities: '/src/entities',
       features: '/src/features',

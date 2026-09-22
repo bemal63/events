@@ -1,3 +1,4 @@
+import { AuthProvider } from "features/auth/AuthContext";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./app/styles/index.scss";
@@ -10,7 +11,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <React.StrictMode>
       <Provider store={store}>
-        <App />
+        <AuthProvider><App /></AuthProvider>
       </Provider>
     </React.StrictMode>
   </BrowserRouter>

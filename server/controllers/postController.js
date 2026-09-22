@@ -1,74 +1,115 @@
-import fs from "fs";
+import { prisma } from "../prisma/client.js";
 
-const postsFile = "./data/posts.json"
-
-const readPosts = () => {
-  if (!fs.existsSync(postsFile)) {
-    fs.writeFileSync(postsFile, JSON.stringify([]));
-  }
-  return JSON.parse(fs.readFileSync(postsFile, "utf-8"));
+const postInclude = {
+  user: {
+    select: {
+      id: true,
+      username: true,
+      avatarUrl: true,
+    },
+  },
 };
 
-const writePosts = (posts) => {
-  fs.writeFileSync(postsFile, JSON.stringify(posts, null, 2));
-};
-
-export const getAll = (req, res) => {
+export const getAll = async (req, res) => {
   try {
-    const posts = readPosts()
-    res.json(posts)
+    const posts = await prisma.post.findMany({
+      include: postInclude,
+      orderBy: { createdAt: "desc" },
+    });
+    res.json(posts);
   } catch (err) {
-    res.status(400).json({message: "Не удалось получить статьи"})
+    console.log(err);
+    res.status(400).json({ message: "Не удалось получить статьи" });
   }
-}
+};
 
-export const getOne = (req, res) => {
+export const getOne = async (req, res) => {
   try {
-    const posts = readPosts()
-    const post = posts.find((p) => p.id === req.params.id)
+    const post = await prisma.post.update({
+      where: { id: req.params.id },
+      data: {
+        viewsCount: {
+          increment: 1,
+        },
+      },
+      include: postInclude,
+    });
+
     if (!post) {
-      return res.status(404).json({message: "Статья не найдна"})
+      return res.status(404).json({ message: "Статья не найдена" });
     }
-    res.json(post)
+    res.json(post);
   } catch (err) {
-    res.status(400).json({message: "Не удалось получить статью"})
-  }
-}
-
-export const create = (req, res) => {
-  try {
-    const posts = readPosts()
-    const newPost = {id: Date.now().toString(), ...req.body}
-    posts.push(newPost)
-    writePosts(posts)
-    res.status(201).json(newPost)
-  } catch (err) {
-    res.status(500).json({message: "Не удалось создать статью"})
-  }
-}
-
-export const remove = (req, res) => {
-  try {
-    const posts = readPosts()
-    const filteredPosts = posts.filter((p) => p.id !== req.params.id)
-    writePosts(filteredPosts)
-    res.json({message: "Статья удалена"})
-  } catch (err) {
-    res.status(500).json({message: "Не удалось удалить статью"})
-  }
-}
-
-export const update = (req, res) => {
-  try {
-    const posts = readPosts()
-    const postIndex = posts.findIndex((p) => p.id === req.params.id)
-    if(postIndex === -1) {
-      return res.status(404).json({message: "Статья не найдена"})
+    if (err.code === "P2025") {
+      return res.status(404).json({ message: "Статья не найдена" });
     }
-    posts[postIndex] = {...posts[postIndex], ...req.body}
-    writePosts(posts)
-    res.json({message: "Статья обновлена"})
-  } catch (err) {
-    res.status(500).json({message: "Не удалось обновить статью"})
+    console.log(err);
+    res.status(400).json({ message: "Не удалось получить статью" });
   }
-}
+};
+
+export const create = async (req, res) => {
+  try {
+    const post = await prisma.post.create({
+      data: {
+        title: req.body.title,
+        text: req.body.text,
+        tags: req.body.tags || [],
+        imageUrl: req.body.imageUrl,
+        userId: req.userId,
+      },
+      include: postInclude,
+    });
+    res.status(201).json(post);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Не удалось создать статью" });
+  }
+};
+
+export const remove = async (req, res) => {
+  try {
+    await prisma.post.delete({
+      where: {
+        id_userId: {
+          id: req.params.id,
+          userId: req.userId,
+        },
+      },
+    });
+    res.json({ message: "Статья удалена" });
+  } catch (err) {
+    if (err.code === "P2025") {
+      return res.status(404).json({ message: "Статья не найдена" });
+    }
+    console.log(err);
+    res.status(500).json({ message: "Не удалось удалить статью" });
+  }
+};
+
+export const update = async (req, res) => {
+  try {
+    const post = await prisma.post.update({
+      where: {
+        id_userId: {
+          id: req.params.id,
+          userId: req.userId,
+        },
+      },
+      data: {
+        title: req.body.title,
+        text: req.body.text,
+        tags: req.body.tags,
+        imageUrl: req.body.imageUrl,
+      },
+      include: postInclude,
+    });
+    res.json(post);
+  } catch (err) {
+    if (err.code === "P2025") {
+      return res.status(404).json({ message: "Статья не найдена" });
+    }
+    console.log(err);
+    res.status(500).json({ message: "Не удалось обновить статью" });
+  }
+};

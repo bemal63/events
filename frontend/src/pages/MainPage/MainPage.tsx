@@ -1,24 +1,32 @@
 import { Card } from 'entities/Card/Card';
-import { user } from 'helpers/posts/user';
 import { Content } from 'widgets/Content/ui/Content';
-// import { useDispatch, useSelector } from "react-redux";
-// import { useEffect } from 'react';
-// import { fetchPosts } from 'api/postService';
+import { useEffect, useState } from 'react';
+import { fetchPosts } from 'api/postService';
+import { Post } from 'features/post/types';
 
 export const MainPage = () => {
-  // const dispatch  =  useDispatch();
-  // const { posts } = useSelector((state)  =>  state.posts);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
 
-  //   useEffect(() => {
-  //     dispatch(fetchPosts());
-  //     // eslint-disable-next-line
-  //   }, []);
+  useEffect(() => {
+    fetchPosts()
+      .then(({ data }) => {
+        setPosts(data);
+        setStatus("loaded");
+      })
+      .catch(() => {
+        setStatus("error");
+      });
+  }, []);
 
   return (
     <main>
       <Content>
-        {user.map((userData) => (
-          <Card key={userData.id} user={userData} />
+        {status === "loading" && <span>Загрузка...</span>}
+        {status === "error" && <span>Не удалось загрузить посты</span>}
+        {status === "loaded" && posts.length === 0 && <span>Постов пока нет</span>}
+        {posts.map((post) => (
+          <Card key={post.id} post={post} />
         ))}
       </Content>
     </main>

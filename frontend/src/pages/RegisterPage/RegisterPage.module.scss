@@ -1,8 +1,9 @@
 .form {
-  width: 426px;
+  width: min(426px, 100%);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 50px;
+  padding: clamp(24px, 5vw, 50px);
   margin: 50px auto;
   border-radius: var(--radius-main) !important;
   box-shadow: var(--shadow) !important;
@@ -22,4 +23,10 @@
   display: flex;
   justify-content: center;
   margin-bottom: 30px;
+}
+
+.error {
+  color: #b00020;
+  font-size: var(--fs-sm);
+  margin-top: 16px;
 }

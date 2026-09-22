@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 *.env
+# Uploaded media
+server/uploads/*
+!server/uploads/.gitkeep
