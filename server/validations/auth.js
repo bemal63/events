@@ -26,16 +26,3 @@ export const passwordValidation = [
   body("currentPassword", "Введите текущий пароль.").isString().bail().notEmpty(),
   passwordRule("newPassword"),
 ];
-
-export const postCreateValidation = [
-  body("title", "Введите заголовок статьи").isLength({ min: 3 }).isString(),
-  body("text", "Введите текст статьи")
-    .isLength({
-      min: 10,
-    })
-    .isString(),
-  body("tags", "Неверный формат тэгов (укажите массив)").optional().isArray(),
-  body("imageUrl", "Неверная ссылка на изображение")
-    .optional({ nullable: true })
-    .matches(/^\/uploads\/[a-f0-9-]+\.(jpg|png|webp|gif)$/),
-];

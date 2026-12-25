@@ -1,0 +1,22 @@
+.metadata {
+  display: grid;
+  gap: var(--gap-md);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.byline {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.publication,
+.event {
+  display: grid;
+  gap: var(--gap-xs);
+}
+
+.event time {
+  font-weight: 700;
+}

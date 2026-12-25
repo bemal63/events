@@ -10,9 +10,9 @@ import {
   loginValidation,
   profileValidation,
   passwordValidation,
-  postCreateValidation,
   registerValidation,
 } from "./validations/auth.js";
+import { postCreateValidation, postUpdateValidation } from "./validations/post.js";
 
 import checkAuth from "./utils/checkAuth.js";
 import * as UserController from "./controllers/userController.js";
@@ -95,7 +95,7 @@ app.post(
   PostController.create
 );
 app.delete("/posts/:id", checkAuth, PostController.remove);
-app.patch("/posts/:id", checkAuth, validatorError, PostController.update);
+app.patch("/posts/:id", checkAuth, postUpdateValidation, validatorError, PostController.update);
 
 app.listen(port, (err) => {
   if (err) {

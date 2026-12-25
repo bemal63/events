@@ -1,9 +1,16 @@
 .container {
   max-width: 800px;
   margin: 0 auto;
+}
+
+.formFields {
   display: flex;
   flex-direction: column;
   gap: var(--gap-md);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .titleInput {
@@ -16,7 +23,10 @@
   font-weight: bold;
 
   border: none;
-  outline: none;
+
+  &:focus-visible {
+    outline: 1px solid #999;
+  }
 
   &::placeholder {
     font-size: var(--fs-xxl);
@@ -27,7 +37,6 @@
 .textArea {
   font-size: var(--fs-main);
   padding: var(--gap-sm);
-  border: 1px solid #ccc;
   border-radius: var(--radius-main);
   width: 100%;
 
@@ -35,14 +44,25 @@
   resize: vertical;
 
   border: none;
-  outline: none;
+
+  &:focus-visible {
+    outline: 1px solid #999;
+  }
 
   &::placeholder {
     font-size: var(--fs-lg);
   }
 }
 
-.fileLabel {
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gap-sm) var(--gap-md);
+}
+
+.fileButton {
   display: inline-block;
   width: fit-content;
   padding: var(--gap-xs) var(--gap-md);
@@ -67,6 +87,7 @@
 .previewWrapper {
   position: relative;
   display: inline-block;
+  align-self: flex-start;
   margin-top: var(--gap-sm);
 }
 
@@ -80,7 +101,7 @@
 .removeButton {
   position: absolute;
   top: -10px;
-  left: 130px;
+  right: -4px;
   background: white;
   color: rgb(3, 3, 3);
   border: none;
@@ -100,10 +121,50 @@
   }
 }
 
-.actions {
+.actions,
+.submitActions {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+}
+
+.actions {
   justify-content: space-between;
   margin-top: var(--gap-main);
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  font-size: var(--fs-sm);
+}
+
+.eventFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  min-width: 0;
+  margin: 0;
+  padding: var(--gap-md);
+  border: 1px solid #ccc;
+  border-radius: var(--radius-main);
+
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: var(--gap-sm);
+    border: 1px solid #ccc;
+    border-radius: var(--radius-main);
+    font: inherit;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
 }
 
 .button {

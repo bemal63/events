@@ -1,5 +1,5 @@
 import { Post } from "features/post/types";
-import axios from "../axios"
+import axios from "../httpClient";
 
 interface FetchPostsResponse {
   data: Post[];
@@ -10,21 +10,41 @@ export interface CreatePostPayload {
   text: string;
   tags?: string[];
   imageUrl?: string | null;
+  eventStartsAt?: string | null;
+  eventLocation?: string | null;
+  eventParticipationUrl?: string | null;
 }
 
-export const fetchPosts = async (): Promise<FetchPostsResponse> => {
-  const { data } = await axios.get('/posts');
-  return { data: data as Post[] };
+interface FetchPostsOptions {
+  upcoming?: boolean;
+  signal?: AbortSignal;
+}
+
+export const fetchPosts = async ({ upcoming, signal }: FetchPostsOptions = {}): Promise<FetchPostsResponse> => {
+  const { data } = await axios.get<Post[]>("/posts", {
+    params: upcoming ? { upcoming: true } : undefined,
+    signal,
+  });
+  return { data };
 };
 
-export const fetchPost = async (id: string): Promise<Post> => {
-  const { data } = await axios.get(`/posts/${id}`);
-  return data as Post;
+export const fetchPost = async (id: string, signal?: AbortSignal): Promise<Post> => {
+  const { data } = await axios.get<Post>(`/posts/${id}`, { signal });
+  return data;
 };
 
 export const createPost = async (payload: CreatePostPayload): Promise<Post> => {
-  const { data } = await axios.post("/posts", payload);
-  return data as Post;
+  const { data } = await axios.post<Post>("/posts", payload);
+  return data;
+};
+
+export const updatePost = async (id: string, payload: Partial<CreatePostPayload>): Promise<Post> => {
+  const { data } = await axios.patch<Post>(`/posts/${id}`, payload);
+  return data;
+};
+
+export const deletePost = async (id: string, signal?: AbortSignal): Promise<void> => {
+  await axios.delete(`/posts/${id}`, { signal });
 };
 
 export const uploadImage = async (file: File): Promise<string> => {

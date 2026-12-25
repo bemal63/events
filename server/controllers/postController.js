@@ -10,11 +10,32 @@ const postInclude = {
   },
 };
 
+const eventFieldSelection = {
+  eventStartsAt: true,
+  eventLocation: true,
+  eventParticipationUrl: true,
+};
+
+const readEventFields = (body) => Object.fromEntries(
+  Object.keys(eventFieldSelection)
+    .filter(field => body[field] !== undefined)
+    .map(field => [field, body[field]])
+);
+
+const hasValidEventFields = ({ eventStartsAt, eventLocation, eventParticipationUrl }) => (
+  Boolean(eventStartsAt && eventLocation)
+  || (!eventStartsAt && !eventLocation && !eventParticipationUrl)
+);
+
+const incompleteEventMessage = "Укажите дату, время и место мероприятия.";
+
 export const getAll = async (req, res) => {
   try {
+    const upcomingOnly = req.query.upcoming === "true";
     const posts = await prisma.post.findMany({
       include: postInclude,
-      orderBy: { createdAt: "desc" },
+      where: upcomingOnly ? { eventStartsAt: { gte: new Date() } } : undefined,
+      orderBy: upcomingOnly ? [{ eventStartsAt: "asc" }, { id: "asc" }] : { createdAt: "desc" },
     });
     res.json(posts);
   } catch (err) {
@@ -49,6 +70,11 @@ export const getOne = async (req, res) => {
 };
 
 export const create = async (req, res) => {
+  const event = readEventFields(req.body);
+  if (!hasValidEventFields(event)) {
+    return res.status(400).json({ message: incompleteEventMessage });
+  }
+
   try {
     const post = await prisma.post.create({
       data: {
@@ -57,6 +83,7 @@ export const create = async (req, res) => {
         tags: req.body.tags || [],
         imageUrl: req.body.imageUrl,
         userId: req.userId,
+        ...event,
       },
       include: postInclude,
     });
@@ -88,25 +115,42 @@ export const remove = async (req, res) => {
 };
 
 export const update = async (req, res) => {
+  const ownership = { id_userId: { id: req.params.id, userId: req.userId } };
+  const eventChanges = readEventFields(req.body);
+  let previousEvent;
+
   try {
+    if (Object.keys(eventChanges).length > 0) {
+      previousEvent = await prisma.post.findUnique({
+        where: ownership,
+        select: eventFieldSelection,
+      });
+      if (!previousEvent) {
+        return res.status(404).json({ message: "Статья не найдена" });
+      }
+      if (!hasValidEventFields({ ...previousEvent, ...eventChanges })) {
+        return res.status(400).json({ message: incompleteEventMessage });
+      }
+    }
+
     const post = await prisma.post.update({
-      where: {
-        id_userId: {
-          id: req.params.id,
-          userId: req.userId,
-        },
-      },
+      // Update only if the event still matches the values used to validate the patch.
+      where: { ...ownership, ...previousEvent },
       data: {
         title: req.body.title,
         text: req.body.text,
         tags: req.body.tags,
         imageUrl: req.body.imageUrl,
+        ...eventChanges,
       },
       include: postInclude,
     });
     res.json(post);
   } catch (err) {
     if (err.code === "P2025") {
+      if (previousEvent) {
+        return res.status(409).json({ message: "Публикация изменилась. Обновите страницу и попробуйте снова." });
+      }
       return res.status(404).json({ message: "Статья не найдена" });
     }
     console.log(err);

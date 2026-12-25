@@ -1,25 +1,26 @@
 import { resolveImageUrl } from "api/postService";
 import { Panel } from "shared/ui/Panel/Panel";
-import { Title } from "shared/ui/Title";
-import styles from "./Card.module.scss";
 import { Link } from "react-router-dom";
 import { Post } from "features/post/types";
+import { PostMetadata } from "./PostMetadata";
+import styles from "./Card.module.scss";
 
 interface CardProps {
   post: Post;
 }
 
-export const Card: React.FC<CardProps> = ({ post }) => {
-  const image = resolveImageUrl(post.imageUrl);
+export const Card = ({ post }: CardProps) => {
+  const titleId = `post-title-${post.id}`;
 
   return (
-    <Link to={`/posts/${post.id}`}>
-      <Panel className={styles.card}>
-        <div className={styles.textContent}>
-          <Title tag="h3">{post.title}</Title>
-          <Title tag="span">{post.text}</Title>
+    <Link className={styles.link} to={`/posts/${post.id}`} aria-labelledby={titleId}>
+      <Panel className={styles.card} pointer>
+        <img className={styles.img} src={resolveImageUrl(post.imageUrl)} alt="" loading="lazy" />
+        <div className={styles.content}>
+          <h2 className={styles.title} id={titleId}>{post.title}</h2>
+          <p className={styles.preview}>{post.text}</p>
+          <PostMetadata post={post} />
         </div>
-        <img className={styles.img} src={image} alt="" />
       </Panel>
     </Link>
   );

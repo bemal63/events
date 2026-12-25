@@ -8,10 +8,7 @@ instance.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
 
   if (token) {
-    config.headers = {
-      ...config.headers,
-      Authorization: `Bearer ${token}`,
-    } as typeof config.headers;
+    config.headers.set("Authorization", `Bearer ${token}`);
   }
 
   return config;

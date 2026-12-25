@@ -22,18 +22,22 @@ model User {
 }
 
 model Post {
-  id         String   @id @default(cuid())
-  title      String
-  tags       String[] @default([])
-  text       String
-  viewsCount Int      @default(0)
-  imageUrl   String?
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id                     String    @id @default(cuid())
+  title                  String
+  tags                   String[]  @default([])
+  text                   String
+  viewsCount             Int       @default(0)
+  imageUrl               String?
+  eventStartsAt          DateTime?
+  eventLocation          String?
+  eventParticipationUrl  String?
+  userId                 String
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
   @@unique([id, userId])
   @@index([userId])
   @@index([createdAt])
+  @@index([eventStartsAt, id])
 }

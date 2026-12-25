@@ -4,6 +4,9 @@ export interface Post {
   text: string;
   tags: string[];
   imageUrl?: string | null;
+  eventStartsAt?: string | null;
+  eventLocation?: string | null;
+  eventParticipationUrl?: string | null;
   viewsCount: number;
   createdAt: string;
   user?: {
